@@ -61,6 +61,7 @@ def herding_model(p: Parameters, rng: np.random.Generator):
     collect_t = np.full(steps, np.nan)
     drive_t = np.full(steps, np.nan)
     force_slow_t = np.full(steps, np.nan)
+    dog_dist_dat = np.full((n, steps), np.nan)
 
     pos_s_dat[:, :, 0] = pos_s
     vel_s_dat[:, :, 0] = vel_s
@@ -75,6 +76,7 @@ def herding_model(p: Parameters, rng: np.random.Generator):
         for i in range(n):
             dog_vector = pos_d_prev - pos_s_prev[i]
             dog_distance = np.linalg.norm(dog_vector)
+            dog_dist_dat[i, t] = dog_distance
             dog_unit = normalize(dog_vector)
 
             if dog_distance > p.rad_rep_dog:
@@ -163,4 +165,4 @@ def herding_model(p: Parameters, rng: np.random.Generator):
         pos_d_prev = pos_d.copy()
 
     return dict(pos_s = pos_s_dat, pos_d = pos_d_dat, vel_s = vel_s_dat, vel_d = vel_d_dat, spd_d = spd_d_dat,
-            collect_t = collect_t, drive_t = drive_t, force_slow = force_slow_t)
+            collect_t = collect_t, drive_t = drive_t, force_slow = force_slow_t, dog_dist = dog_dist_dat)
