@@ -23,6 +23,51 @@ def fuzzify_distance(distance):
     far = trapezoidal(distance, 8, 11, 12, 12)
     return near, medium, far
 
+def evaluate_rules(distance):
+    near, medium, far = fuzzify_distance(distance)
+    strong = near
+    moderate = medium
+    weak = far
+    return strong, moderate, weak
+
+def fuzzify_avoidance(rho):
+    weak = trapezoidal(rho, 0, 0, 0.5, 1.0)
+    moderate = triangular(rho, 0.5, 1.0, 1.5)
+    strong = trapezoidal(rho, 1.0, 1.5, 2.0, 2.0)
+    return weak, moderate, strong
+
+def aggregate_rules(distance, rho_values):
+    strong, moderate, weak = evaluate_rules(distance)
+
+    aggregated = []
+
+    for rho in rho_values:
+        weak_mu, moderate_mu, strong_mu = fuzzify_avoidance(rho)
+
+        weak_clipped = min(weak, weak_mu)
+        moderate_clipped = min(moderate, moderate_mu)
+        strong_clipped = min(strong, strong_mu)
+
+        aggregated.append(
+            max(weak_clipped, moderate_clipped, strong_clipped)
+        )
+
+    return np.array(aggregated)
+
+def defuzzify(distance):
+    rho_values = np.linspace(0, 2, 201)
+    aggregated = aggregate_rules(distance, rho_values)
+    numerator = np.trapezoid(
+        rho_values * aggregated, rho_values
+    )
+    denominator = np.trapezoid(
+        aggregated, rho_values
+    )
+    if denominator == 0:
+        raise ValueError("No fuzzy rules activated")
+
+    return numerator/denominator
+
 
 if __name__ == "__main__":
     distances = np.linspace(0, 12, 200)
@@ -40,3 +85,35 @@ if __name__ == "__main__":
     plt.grid(alpha = 0.3)
     plt.savefig("fuzzy_analysis/fuzzy_membership_functions.png", dpi=150)
     plt.show()
+
+    print("\nRule evaluation:")
+    for distance in [3, 6, 8, 10, 12]:
+        strong, moderate, weak = evaluate_rules(distance)
+        print(
+            f"Distance {distance}: "
+            f"Strong={strong:.2f}, "
+            f"Moderate={moderate:.2f}, "
+            f"Weak={weak:.2f}"
+        )
+
+    rho_values = np.linspace(0, 2, 201)
+    aggregated = aggregate_rules(6, rho_values)
+    plt.figure()
+    plt.plot(rho_values, aggregated, label="Aggregated output")
+    plt.xlabel("Avoidance coefficient")
+    plt.ylabel("Membership degree")
+    plt.title("Mamdani aggregation - dog distance = 6")
+    plt.ylim(0, 1.05)
+    plt.grid(alpha=0.3)
+    plt.legend()
+    plt.savefig("fuzzy_analysis/fuzzy_aggregation.png", dpi=150)
+    plt.show()
+
+    #final check
+    print("\nDefuzzification results:")
+
+    for distance in [3, 6, 8, 10, 12]:
+        rho = defuzzify(distance)
+        print(f"Dog distance {distance}: rho = {rho:.3f}")
+
+
