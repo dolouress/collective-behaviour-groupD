@@ -3,6 +3,10 @@ from dataclasses import dataclass
 import numpy as np
 from fuzzy_controller import defuzzify
 
+SENSITIVITY_LEVELS = (0.8, 1.0, 1.25) 
+SENSITIVITY_COUNTS = (5, 4, 5)          
+
+
 @dataclass(frozen = True)
 class Parameters:
     no_shp: int = 14
@@ -54,6 +58,11 @@ def herding_model(p: Parameters, rng: np.random.Generator, scenario="A"):
     vel_s = np.column_stack((np.cos(theta_s), np.sin(theta_s)))
     vel_d = np.array([np.cos(theta_d), np.sin(theta_d)])
 
+    if scenario == "C":
+        sensitivity = rng.permutation(np.repeat(SENSITIVITY_LEVELS, SENSITIVITY_COUNTS))
+    else:
+        sensitivity = np.ones(n)
+
     pos_s_dat = np.full((n, 2, steps), np.nan)
     vel_s_dat = np.full((n, 2, steps), np.nan)
     pos_d_dat = np.full((steps, 2), np.nan)
@@ -104,6 +113,8 @@ def herding_model(p: Parameters, rng: np.random.Generator, scenario="A"):
                 dog_repulsion = - dog_unit
                 if scenario == "B":
                     rho = defuzzify(dog_distance)
+                elif scenario == "C":
+                    rho = defuzzify(min(dog_distance*sensitivity[i], p.rad_rep_dog))       
                 else:
                     rho = p.rho_d
                 near = np.argsort(distances, kind = 'stable')[1:p.K_atr + 1]
@@ -170,4 +181,4 @@ def herding_model(p: Parameters, rng: np.random.Generator, scenario="A"):
         pos_d_prev = pos_d.copy()
 
     return dict(pos_s = pos_s_dat, pos_d = pos_d_dat, vel_s = vel_s_dat, vel_d = vel_d_dat, spd_d = spd_d_dat,
-            collect_t = collect_t, drive_t = drive_t, force_slow = force_slow_t, dog_dist = dog_dist_dat)
+            collect_t = collect_t, drive_t = drive_t, force_slow = force_slow_t, dog_dist = dog_dist_dat, sensitivity = sensitivity)

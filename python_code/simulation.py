@@ -20,7 +20,7 @@ if __name__ == '__main__':
     parser.add_argument('--runs', type = int, default = 1)
     parser.add_argument('--seed', type = int, default = 42)
     parser.add_argument('--output', default = 'python_baseline.npz')
-    parser.add_argument("--scenario", choices = ["A", "B"], default = "A")
+    parser.add_argument("--scenario", choices = ["A", "B", "C"], default = "A")
     args = parser.parse_args()
     result = simulate(args.runs, args.seed, scenario = args.scenario)
     np.savez_compressed(args.output, **result)
