@@ -1,5 +1,5 @@
 import numpy as np
-data = np.load("test_run.npz")
+data = np.load("baseline.npz")
 sheep = data["pos_s"]
 dog = data["pos_d"]
 

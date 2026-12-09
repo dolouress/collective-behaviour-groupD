@@ -1,7 +1,7 @@
 # tests whether the implemented dog movement rules behave consistently
 import numpy as np
 
-data = np.load("python_corrected.npz")
+data = np.load("baseline.npz")
 dog = data["pos_d"]
 collect = data["collect_t"]
 drive = data["drive_t"]
