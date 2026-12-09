@@ -4,12 +4,15 @@ import argparse
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 from matplotlib.offsetbox import AnnotationBbox, OffsetImage
+from matplotlib.lines import Line2D
 import numpy as np
 from pathlib import Path
 
 IMAGES_DIR = Path(__file__).resolve().parent/"images"
 SHEEP_IMAGE = IMAGES_DIR/"sheep.png"
 DOG_IMAGE = IMAGES_DIR/"dog.png"
+SENSITIVITY_COLORS = {0.8: "#f0a02a", 1.0: "#4f8fc0", 1.25: "#2e9e5b"}
+SENSITIVITY_LABELS = {0.8: "Fearful (x0.8)", 1.0: "Normal (x1.0)", 1.25: "Bold (x1.25)"}
 
 def load_trajectory(path: Path, run: int):
     with np.load(path, allow_pickle = False) as data:
@@ -28,6 +31,10 @@ def load_trajectory(path: Path, run: int):
         s = np.transpose(sheep[:, :, :, run], (2, 0, 1)).copy()
         d = dog[:, :, run].copy()
         modes = None
+        sensitivity = None
+        if "sensitivity" in data:
+            sensitivity = np.asarray(data["sensitivity"], dtype = float)
+            sensitivity = sensitivity[:, run] if sensitivity.ndim == 2 else sensitivity
         keys = ("collect_t", "drive_t", "force_slow")
         if all(k in data for k in keys):
             indicator = []
@@ -47,12 +54,15 @@ def load_trajectory(path: Path, run: int):
                     modes.append(active[0] if len(active) == 1 else "—")
     if not np.isfinite(s).all() or not np.isfinite(d).all():
         raise ValueError("Trajectory includes non-finite coordinates.")
-    return s, d, modes
+    return s, d, modes, sensitivity
 
 def create_animation(path: Path, run: int, trail: int, interval: int,
                      camera: str, show_icons: bool, repeat: bool):
-    s, d, modes = load_trajectory(path, run)
+    s, d, modes, sensitivity = load_trajectory(path, run)
     T, n, _ = s.shape
+    coloured = sensitivity is not None and not np.all(sensitivity == 1)
+    sheep_colors = ([SENSITIVITY_COLORS.get(round(float(v), 2), "#79acd0") for v in sensitivity]
+                    if coloured else ["#79acd0"] * n)
     center = s.mean(axis = 1)
     fig, ax = plt.subplots(figsize = (8.5, 7.5))
     fig.subplots_adjust(top = 0.91, bottom = 0.10, left = 0.10, right = 0.97)
@@ -62,8 +72,9 @@ def create_animation(path: Path, run: int, trail: int, interval: int,
     ax.set_ylabel("Y position")
     ax.set_title("Agent-based sheep herding", fontsize = 15, weight = "bold", pad = 14)
 
-    sheep_trails = [ax.plot([], [], color = "#79acd0", lw = 1.15, alpha = 0.50, zorder = 2)[0]
-                    for _ in range(n)]
+    sheep_trails = [ax.plot([], [], color = sheep_colors[i], lw = 1.15, alpha = 0.50, zorder = 2)[0]
+                    for i in range(n)]
+    halo = ax.scatter(s[0, :, 0], s[0, :, 1], s = 520, facecolors = "none", edgecolors = sheep_colors, linewidths = 2.4, zorder = 6.5) if coloured else None
     dog_trail, = ax.plot([], [], color = "#d84040", lw = 2.2, alpha = 0.85, zorder = 3)
     centre_marker, = ax.plot([], [], marker = "+", ms = 9, mew = 1.7,color = "#30425b", ls = "None", zorder = 5)
 
@@ -84,6 +95,10 @@ def create_animation(path: Path, run: int, trail: int, interval: int,
         dog_scatter = ax.scatter([], [], s = 120, c = "#d84040", edgecolors = "white",lw = 0.8, zorder = 7, label = "Dog")
         ax.legend(loc = "upper left")
 
+    if coloured:
+        handles = [Line2D([], [], marker = "o", ls = "None", ms = 9, color = SENSITIVITY_COLORS[k], label = SENSITIVITY_LABELS[k])
+                   for k in SENSITIVITY_COLORS if np.any(np.isclose(sensitivity, k))]
+        ax.legend(handles = handles, loc = "lower right", fontsize = 9, framealpha = 0.9)
     info = ax.text(0.02, 0.98, "", transform = ax.transAxes, va = "top", ha = "left", fontsize = 10, bbox = dict(facecolor = "white", alpha = 0.90,
             edgecolor = "none", boxstyle = "round,pad = 0.5"), zorder = 10)
 
@@ -112,6 +127,8 @@ def create_animation(path: Path, run: int, trail: int, interval: int,
             line.set_data(s[start:t + 1, i, 0], s[start:t + 1, i, 1])
         dog_trail.set_data(d[start:t + 1, 0], d[start:t + 1, 1])
         centre_marker.set_data([center[t, 0]], [center[t, 1]])
+        if halo is not None:
+            halo.set_offsets(s[t])
         if sheep_icons:
             for i, icon in enumerate(sheep_icons):
                 icon.xybox = tuple(s[t, i])
