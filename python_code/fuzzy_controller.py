@@ -18,9 +18,9 @@ def trapezoidal(x, a, b, c, d):
     return (d - x)/(d - c)
 
 def fuzzify_distance(distance):
-    near = trapezoidal(distance, 0, 0, 5, 8)
-    medium = triangular(distance, 5, 8, 11)
-    far = trapezoidal(distance, 8, 11, 12, 12)
+    near = trapezoidal(distance, 0, 0, 5.99, 8.44)
+    medium = triangular(distance, 5.99, 8.44, 10.82)
+    far = trapezoidal(distance, 8.44, 10.82, 12, 12)
     return near, medium, far
 
 def evaluate_rules(distance):

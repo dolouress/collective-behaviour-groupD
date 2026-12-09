@@ -1,6 +1,7 @@
 #MATLAB herding_model.m
 from dataclasses import dataclass
 import numpy as np
+from fuzzy_controller import defuzzify
 
 @dataclass(frozen = True)
 class Parameters:
@@ -41,7 +42,7 @@ def normalize(vector):
     with np.errstate(divide = 'ignore', invalid = 'ignore'):
         return vector/np.linalg.norm(vector)
 
-def herding_model(p: Parameters, rng: np.random.Generator):
+def herding_model(p: Parameters, rng: np.random.Generator, scenario="A"):
     n, steps = p.no_shp, p.n_iter
     theta_pos = 2*np.pi*rng.random()
     str_side = p.box_length*np.array([np.cos(theta_pos), np.sin(theta_pos)])
@@ -101,6 +102,10 @@ def herding_model(p: Parameters, rng: np.random.Generator):
                     rep = -normalize(np.sum(offsets[neighbours]/distances[neighbours, None], axis = 0))
 
                 dog_repulsion = - dog_unit
+                if scenario == "B":
+                    rho = defuzzify(dog_distance)
+                else:
+                    rho = p.rho_d
                 near = np.argsort(distances, kind = 'stable')[1:p.K_atr + 1]
                 selected = rng.permutation(near)[:p.k_atr]
                 attraction = normalize(np.sum(offsets[selected]/(distances[selected, None] + np.finfo(float).eps), axis = 0))
@@ -117,7 +122,7 @@ def herding_model(p: Parameters, rng: np.random.Generator):
                 theta_error = 2*np.pi*rng.random()
                 random_unit = np.array([np.cos(theta_error), np.sin(theta_error)])
 
-                candidate = (p.h*vel_s_prev[i] + p.rho_d*dog_repulsion + p.c*attraction + p.e*random_unit + p.alg_str*alignment)
+                candidate = (p.h*vel_s_prev[i] + rho*dog_repulsion + p.c*attraction + p.e*random_unit + p.alg_str*alignment)
                 if has_repulsion:
                     candidate += p.rho_a*rep
                 next_vel = normalize(candidate)

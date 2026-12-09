@@ -4,10 +4,10 @@ from pathlib import Path
 import numpy as np
 from herding_model import Parameters, herding_model
 
-def simulate(runs: int = 1, seed: int = 42, p: Parameters | None = None):
+def simulate(runs = 1, seed = 42, p = None, scenario = "A"):
     p = p or Parameters()
     rng = np.random.default_rng(seed)
-    result = [herding_model(p, rng) for _ in range(runs)]
+    result = [herding_model(p, rng, scenario = scenario) for _ in range(runs)]
     arrays = {name: np.stack([run[name] for run in result], axis = -1)
               for name in result[0]}
     for f in fields(p):
@@ -20,8 +20,9 @@ if __name__ == '__main__':
     parser.add_argument('--runs', type = int, default = 1)
     parser.add_argument('--seed', type = int, default = 42)
     parser.add_argument('--output', default = 'python_baseline.npz')
+    parser.add_argument("--scenario", choices = ["A", "B"], default = "A")
     args = parser.parse_args()
-    result = simulate(args.runs, args.seed)
+    result = simulate(args.runs, args.seed, scenario = args.scenario)
     np.savez_compressed(args.output, **result)
 
     print(f'Saved {args.runs} run(s) to {Path(args.output).resolve()}')
