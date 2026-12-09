@@ -4,6 +4,7 @@ __pycache__/
 .venv/
 
 *.npz
+!baseline.npz
 *.mat
 
 .DS_Store
