@@ -1,10 +1,8 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-d = np.load("python_corrected.npz")
-sheep = d["pos_s"]
-dog = d["pos_d"]
-dist = np.linalg.norm(sheep - dog.transpose(1, 0, 2)[None, :, :, :], axis=1)
+d = np.load("baseline.npz")
+dist = d["dog_dist"]
 dist = dist[np.isfinite(dist)]
 inside = dist[dist <= 12]
 
