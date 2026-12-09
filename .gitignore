@@ -5,6 +5,7 @@ __pycache__/
 
 *.npz
 !baseline.npz
+!scenario_b.npz
 *.mat
 
 .DS_Store
