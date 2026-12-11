@@ -30,6 +30,7 @@ Milestone 2 - Model verification and extension
 
 Milestone 3 - Experiments and conclusions
 - Run experiments comparing the original, homogeneous fuzzy, and heterogeneous fuzzy models using the eight metrics.
+- Add scenario D, in which fear spreads between neighbouring sheep (second fuzzy input).
 - Investigate how individual sensitivity affects directional leadership and collective flock movement.
 - Analyse the results, compare them with the original research, and discuss limitations.
 - Prepare the final report, presentation, narrated simulation video, and GitHub documentation.
