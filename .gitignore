@@ -4,9 +4,9 @@ __pycache__/
 .venv/
 
 *.npz
-!baseline.npz
-!scenario_b.npz
-!scenario_c.npz
+!scenario_a_m3.npz
+!scenario_b_m3.npz
+!scenario_c_m3.npz
 *.mat
 
 .DS_Store

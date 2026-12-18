@@ -6,8 +6,13 @@ from herding_model import Parameters, herding_model
 
 def simulate(runs = 1, seed = 42, p = None, scenario = "A"):
     p = p or Parameters()
-    rng = np.random.default_rng(seed)
-    result = [herding_model(p, rng, scenario = scenario) for _ in range(runs)]
+    result = []
+
+    for r in range(runs):
+        rng = np.random.default_rng(seed + r)
+        sensitivity_rng = np.random.default_rng(seed + r + 100000)
+
+        result.append(herding_model(p, rng, scenario = scenario, sensitivity_rng = sensitivity_rng))
     arrays = {name: np.stack([run[name] for run in result], axis = -1)
               for name in result[0]}
     for f in fields(p):

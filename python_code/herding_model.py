@@ -46,7 +46,7 @@ def normalize(vector):
     with np.errstate(divide = 'ignore', invalid = 'ignore'):
         return vector/np.linalg.norm(vector)
 
-def herding_model(p: Parameters, rng: np.random.Generator, scenario="A"):
+def herding_model(p: Parameters, rng: np.random.Generator, scenario = "A", sensitivity_rng = None):
     n, steps = p.no_shp, p.n_iter
     theta_pos = 2*np.pi*rng.random()
     str_side = p.box_length*np.array([np.cos(theta_pos), np.sin(theta_pos)])
@@ -59,7 +59,12 @@ def herding_model(p: Parameters, rng: np.random.Generator, scenario="A"):
     vel_d = np.array([np.cos(theta_d), np.sin(theta_d)])
 
     if scenario == "C":
-        sensitivity = rng.permutation(np.repeat(SENSITIVITY_LEVELS, SENSITIVITY_COUNTS))
+        if sensitivity_rng is None:
+            raise ValueError("Scenario C requires a sensitivity_rng")
+
+        sensitivity = sensitivity_rng.permutation(
+            np.repeat(SENSITIVITY_LEVELS, SENSITIVITY_COUNTS)
+        )
     else:
         sensitivity = np.ones(n)
 
