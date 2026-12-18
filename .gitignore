@@ -7,6 +7,11 @@ __pycache__/
 !scenario_a_m3.npz
 !scenario_b_m3.npz
 !scenario_c_m3.npz
+!sensitivity_h1.npz
+!sensitivity_h3.npz
+!sensitivity_m1.npz
+!sensitivity_m2.npz
+!sensitivity_m3.npz
 *.mat
 
 .DS_Store

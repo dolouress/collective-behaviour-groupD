@@ -4,7 +4,16 @@ import numpy as np
 from fuzzy_controller import defuzzify
 
 SENSITIVITY_LEVELS = (0.8, 1.0, 1.25) 
-SENSITIVITY_COUNTS = (5, 4, 5)          
+SENSITIVITY_COUNTS = (5, 4, 5)   
+SENSITIVITY_PROFILES = {
+    "default": np.repeat(SENSITIVITY_LEVELS, SENSITIVITY_COUNTS),
+    "h1": np.full(14, 0.5),
+    "h2": np.full(14, 1.0),
+    "h3": np.full(14, 1.5),
+    "m1": np.repeat([0.5, 1.0, 1.5], [5, 4, 5]),
+    "m2": np.repeat([0.2, 1.8], [7, 7]),
+    "m3": np.repeat([2.0, 0.8], [1, 13]),
+}       
 
 
 @dataclass(frozen = True)
@@ -46,7 +55,7 @@ def normalize(vector):
     with np.errstate(divide = 'ignore', invalid = 'ignore'):
         return vector/np.linalg.norm(vector)
 
-def herding_model(p: Parameters, rng: np.random.Generator, scenario = "A", sensitivity_rng = None):
+def herding_model(p: Parameters, rng: np.random.Generator, scenario = "A", sensitivity_rng = None, sensitivity_profile = "default"):
     n, steps = p.no_shp, p.n_iter
     theta_pos = 2*np.pi*rng.random()
     str_side = p.box_length*np.array([np.cos(theta_pos), np.sin(theta_pos)])
@@ -60,11 +69,13 @@ def herding_model(p: Parameters, rng: np.random.Generator, scenario = "A", sensi
 
     if scenario == "C":
         if sensitivity_rng is None:
-            raise ValueError("Scenario C requires a sensitivity_rng")
+            raise ValueError("scenario C requires a sensitivity_rng")
 
-        sensitivity = sensitivity_rng.permutation(
-            np.repeat(SENSITIVITY_LEVELS, SENSITIVITY_COUNTS)
-        )
+        profile = SENSITIVITY_PROFILES[sensitivity_profile]
+        if len(profile) != n:
+            raise ValueError("sensitivity profile must match the num. of sheep")
+        
+        sensitivity = sensitivity_rng.permutation(profile)
     else:
         sensitivity = np.ones(n)
 
