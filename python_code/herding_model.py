@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 import numpy as np
 from fuzzy_controller import defuzzify
+from fuzzy_extended import defuzzify_extended
 
 SENSITIVITY_LEVELS = (0.8, 1.0, 1.25) 
 SENSITIVITY_COUNTS = (5, 4, 5)   
@@ -67,14 +68,12 @@ def herding_model(p: Parameters, rng: np.random.Generator, scenario = "A", sensi
     vel_s = np.column_stack((np.cos(theta_s), np.sin(theta_s)))
     vel_d = np.array([np.cos(theta_d), np.sin(theta_d)])
 
-    if scenario == "C":
+    if scenario in ("C", "G"):
         if sensitivity_rng is None:
-            raise ValueError("scenario C requires a sensitivity_rng")
-
+            raise ValueError(f"scenario {scenario} requires a sensitivity_rng")
         profile = SENSITIVITY_PROFILES[sensitivity_profile]
         if len(profile) != n:
             raise ValueError("sensitivity profile must match the num. of sheep")
-        
         sensitivity = sensitivity_rng.permutation(profile)
     else:
         sensitivity = np.ones(n)
@@ -122,6 +121,13 @@ def herding_model(p: Parameters, rng: np.random.Generator, scenario = "A", sensi
                 distances = np.linalg.norm(offsets, axis = 1)
                 neighbours = np.flatnonzero(distances < p.rad_rep_s)
                 has_repulsion = len(neighbours) > 1
+
+                # --- NEW: inputs for extended fuzzy controller ---
+                centre = np.mean(pos_s_prev, axis=0)
+                d_centre = np.linalg.norm(pos_s_prev[i] - centre)
+                n_neigh = max(len(neighbours) - 1, 0)   # exclude self
+                # -------------------------------------------------
+
                 if has_repulsion:
                     neighbours = neighbours[neighbours != i]
                     rep = -normalize(np.sum(offsets[neighbours]/distances[neighbours, None], axis = 0))
@@ -130,9 +136,24 @@ def herding_model(p: Parameters, rng: np.random.Generator, scenario = "A", sensi
                 if scenario == "B":
                     rho = defuzzify(dog_distance)
                 elif scenario == "C":
-                    rho = defuzzify(min(dog_distance*sensitivity[i], p.rad_rep_dog))       
+                    rho = defuzzify(min(dog_distance*sensitivity[i], p.rad_rep_dog))
+                elif scenario == "D":
+                    # dog distance + flock position
+                    rho = defuzzify_extended(dog_distance, d_centre, 2.0)
+                elif scenario == "E":
+                    # dog distance + neighbours
+                    rho = defuzzify_extended(dog_distance, 3.0, n_neigh)
+                elif scenario == "F":
+                    # all three inputs
+                    rho = defuzzify_extended(dog_distance, d_centre, n_neigh)
+                elif scenario == "G":
+                    # all three inputs + heterogeneous sensitivity
+                    rho = defuzzify_extended(
+                        min(dog_distance * sensitivity[i], p.rad_rep_dog),
+                        d_centre, n_neigh)
                 else:
                     rho = p.rho_d
+
                 near = np.argsort(distances, kind = 'stable')[1:p.K_atr + 1]
                 selected = rng.permutation(near)[:p.k_atr]
                 attraction = normalize(np.sum(offsets[selected]/(distances[selected, None] + np.finfo(float).eps), axis = 0))

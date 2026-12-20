@@ -24,7 +24,7 @@ if __name__ == '__main__':
     parser.add_argument('--runs', type = int, default = 1)
     parser.add_argument('--seed', type = int, default = 42)
     parser.add_argument('--output', default = 'python_baseline.npz')
-    parser.add_argument("--scenario", choices = ["A", "B", "C"], default = "A")
+    parser.add_argument("--scenario", choices = ["A", "B", "C", "D", "E", "F", "G"], default = "A")    
     parser.add_argument("--sensitivity-profile", choices = ["default", "h1", "h2", "h3", "m1", "m2", "m3"], default = "default")
     args = parser.parse_args()
     result = simulate(args.runs, args.seed, scenario = args.scenario, sensitivity_profile = args.sensitivity_profile)
