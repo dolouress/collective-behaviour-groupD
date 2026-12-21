@@ -41,10 +41,14 @@ def trapezoidal(x, a, b, c, d):
 #   10th percentile = 5.99, 50th = 8.44, 90th = 10.82
 # ---------------------------------------------------------------------------
 
+DOG_BREAKS = (5.99, 8.44, 10.82)   # default: 10/50/90
+# DOG_BREAKS = (6.8, 8.43, 10.11)   # 20/50/80
+# DOG_BREAKS = (5.23, 8.43, 11.25)   # 5/50/95
+
 def fuzzify_dog_distance(d):
-    near   = trapezoidal(d, 0.0, 0.0, 5.99, 8.44)
-    medium = triangular(d, 5.99, 8.44, 10.82)
-    far    = trapezoidal(d, 8.44, 10.82, 100.0, 100.0)
+    near   = trapezoidal(d, 0.0, 0.0, DOG_BREAKS[0], DOG_BREAKS[1])
+    medium = triangular(d, DOG_BREAKS[0], DOG_BREAKS[1], DOG_BREAKS[2])
+    far    = trapezoidal(d, DOG_BREAKS[1], DOG_BREAKS[2], 100.0, 100.0)
     return near, medium, far
 
 

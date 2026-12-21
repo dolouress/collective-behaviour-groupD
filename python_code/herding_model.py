@@ -14,6 +14,8 @@ SENSITIVITY_PROFILES = {
     "m1": np.repeat([0.5, 1.0, 1.5], [5, 4, 5]),
     "m2": np.repeat([0.2, 1.8], [7, 7]),
     "m3": np.repeat([2.0, 0.8], [1, 13]),
+    "s1": np.repeat([0.7, 1.0, 1.4], [5, 4, 5]),   # new: sensitivity 0.7/1.4
+    "s2": np.repeat([0.9, 1.0, 1.1], [5, 4, 5]),   # new: sensitivity 0.9/1.1
 }       
 
 
