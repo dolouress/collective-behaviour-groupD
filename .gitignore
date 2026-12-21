@@ -12,6 +12,10 @@ __pycache__/
 !sensitivity_m1.npz
 !sensitivity_m2.npz
 !sensitivity_m3.npz
+!fuzzy_d_300.npz
+!fuzzy_e_300.npz
+!fuzzy_f_300.npz
+!fuzzy_g_300.npz
 *.mat
 
 .DS_Store
