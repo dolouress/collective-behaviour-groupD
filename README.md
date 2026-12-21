@@ -35,4 +35,21 @@ Milestone 3 - Experiments and conclusions
 - Analyse the results, compare them with the original research, and discuss limitations.
 - Prepare the final report, presentation, narrated simulation video, and GitHub documentation.
 
-Technology: Python, NumPy, MATLAB (reference implementation).
+## Technology
+Python, NumPy, SciPy, Matplotlib, MATLAB (reference implementation).
+
+
+## Achieved Level
+All three milestones were completed.
+
+- **Milestone 1:** baseline reproduced in Python; all eight metrics computed;
+  fuzzy extension defined and first report submitted.
+- **Milestone 2:** Python reproduction verified against MATLAB; 1-input fuzzy
+  dog-avoidance implemented (homogeneous scenario B and heterogeneous scenario
+  C); verification methodology defined and second report submitted.
+- **Milestone 3:** extended 3-input fuzzy controller (scenarios D, E, F, G);
+  sensitivity sweep (H1, H3, M1, M2, M3); robustness analysis (alternative
+  membership breakpoints and alternative sensitivity factors); statistical
+  comparison with Holm-Bonferroni correction; leadership analysis; near vs far
+  regime comparison; final report, presentation, and narrated simulation video.
+
